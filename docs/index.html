@@ -5,48 +5,81 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Csun Map Quiz</title>
-    <script src="script.js" async></script>
+    <script src="script.js" defer></script>
+    <script>
+  (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+    key: "AIzaSyDG1ZaM2cwoo_X3_AazYX_yinU66NSZzkY",
+    v: "weekly",
+    // Use the 'v' parameter to indicate the version to use (weekly, beta, alpha, etc.).
+    // Add other bootstrap parameters as needed, using camel case.
+  });
+</script>
     <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,700,700i,900,900i" type="text/css" media="all">
     <link rel="stylesheet" href="style.css">
 </head>
-
+<!--AIzaSyDG1ZaM2cwoo_X3_AazYX_yinU66NSZzkY -->
 <body>
     <header class="masthead">
         <h1>Test Your CSUN Map Knowledge</h1>
     </header>
     <main class="main">
-        <article class="intro">
-            <p>This is a Map Quiz. Your goal is to accuartly click on the Map the locations asked. Good Luck!</p>
-        </article><!-- .intro -->
-        <section class="test-area">
-            <div id="origin-text">
-                <p>The text to test.</p>
-            </div><!-- #origin-text -->
-
-            <div class="test-wrapper">
-                <textarea id="test-area" name="textarea" rows="6" placeholder="The clock starts when you start typing."></textarea>
-            </div><!-- .test-wrapper -->
-
-            <div class="meta">
-                <section id="clock">
-                    <div class="timer">00:00:00</div>
+        <div class="content-wrap page-layout">
+            <div class="text-content">
+                <section class="instructions">
+                    <h3>This is a Map Quiz. Your goal is to accurately click on the Map the locations asked below. Good Luck!</h3>
                 </section>
+                <section class="test-area">
 
-                <button id="reset">Start over</button>
-            </div><!-- .meta -->
-            <div class="performance">
-                <span>WPM: <strong id="wpm">0</strong></span>
-                <span>Errors: <strong id="error-count">0</strong></span>
+                    <div class="quiz_item">
+                        <p class="question">Where is the CSUN library?</p>
+                        <p class="answer"></p>
+                    </div>
+
+                    <div class="quiz_item hidden">
+                        <p class="question">Where is Jacaranda Hall?</p>
+                        <p class="answer"></p>
+                    </div>
+
+                    <div class="quiz_item hidden">
+                        <p class="question">Where is Chaparral Hall?</p>
+                        <p class="answer"></p>
+                    </div>
+
+                    <div class="quiz_item hidden">
+                        <p class="question">Where is Klotz Student Health Center?</p>
+                        <p class="answer"></p>
+                    </div>
+                    
+                    <div class="quiz_item hidden ">
+                        <p class="question">Where is the Alumni Relations?</p> <!-- This is the requiered one-->
+                        <p class="answer"></p>
+                    </div>
+                    
+                    <div class="meta">
+                        <button id="reset">Start over</button>
+                    </div><!-- .meta -->
+                    <div class="performance">
+                        <span>Errors: <strong id="error-count">0</strong></span>
+                    </div>
+                    <section class="scores">
+                        <h2>Last Three Scores</h2>
+                        <ul id="score-list">
+                            <li>Score 1: <span id="score1">N/A</span></li>
+                            <li>Score 2: <span id="score2">N/A</span></li>
+                            <li>Score 3: <span id="score3">N/A</span></li>
+                        </ul>
+                    </section>
+                </section><!-- .test-area -->
             </div>
-            <section class="scores">
-                <h2>Top Three Fastest Scores</h2>
-                <ol id="score-list">
-                    <li>Score 1: <span id="score1">N/A</span></li>
-                    <li>Score 2: <span id="score2">N/A</span></li>
-                    <li>Score 3: <span id="score3">N/A</span></li>
-                </ol>
-            </section>
-        </section><!-- .test-area -->
+            <gmp-map center="34.2396,-118.5300" zoom="16.6" rendering-type="RASTER">
+                <!-- Guide indicates that zoom is roughtly 15 for streets view, 20 for buildings buildings. 0 is the whole world. 16.6 is the minimum in order for all buildings to show -->
+                <!-- had dificulties turning the names/labels off. In the end, i needed to change the rendering-type to RASTER in order for my own styles to apply.-->
+                <!-- Another note, map is a bit off-center from csun intentionally, as the requiered location asked is on RESEDA, which wasnt showing initially. The Alumni Relations, Reseda Annex, A4. However, that is the old location, according the the map given in canvas with the assigment. The Alumni Relations has been relocated. That location is now the CSUN ARCS, former Reseda Annex office, while the current Alumni Relations office is in The Extended University Common, which is in B4, not A4. 
+                    -This is according to google maps, ive attached a picture in the docs image folder that shows such.
+
+                -->
+            </gmp-map>
+        </div>
     </main>
 
 </body>

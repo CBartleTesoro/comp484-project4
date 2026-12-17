@@ -12,6 +12,12 @@ textarea {
 	line-height: 1.5;
 }
 
+gmp-map {
+    height: 400px; /* The height is 400 pixels */
+    width: 100%; /* The width is the width of the web page */
+}
+
+
 h1,
 h2,
 h3,
@@ -137,6 +143,23 @@ body {
     padding: 0 2em;
 }
 
+.text-content {
+    min-width: 0;
+}
+
+.text-content .test-area {
+    max-width: none;
+    margin: 1.5em 0 0;
+    padding: 0;
+}
+
+.page-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 2em;
+}
+
 .test-wrapper {
     border: 10px solid grey;
     border-radius: 10px;
@@ -200,4 +223,53 @@ body {
 #reset:hover {
     color: white;
     background-color: #E95D0F;
+}
+
+
+.content-wrap {
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto; 
+    padding: 2em;
+    box-sizing: border-box;
+}
+
+gmp-map {
+    height: 90%;
+    width: 100%;
+    min-height: 520px;
+    min-width: 520px;
+    border: 3px solid black;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.question {
+    color:black;
+    background-color: blue;
+    margin-bottom: 0.25em;
+}
+
+.quiz_item {
+    text-align: center; /*So both the question and awnser inherit the center align. */
+}
+
+.answer {
+    min-height: 1.5em;
+    margin-top: 0;
+    margin-bottom: 0.25em;
+}
+
+.answer.correct {
+    color: #188038;
+    font-weight: bold;
+}
+
+.answer.incorrect {
+    color: #d93025;
+    font-weight: bold;
+}
+
+.hidden {
+    visibility: hidden;
 }

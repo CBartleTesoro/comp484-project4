@@ -4,201 +4,229 @@ const originText = document.querySelector("#origin-text p"); //Dropped the inner
 const resetButton = document.querySelector("#reset");
 const theTimer = document.querySelector(".timer");
 
+const questions = document.querySelectorAll(".quiz_item");// selects all quiz_items, questions is now an array.
+let currentQuestion = 0; //index. This keeps track of which is the current question, in order to change the awnser box as well as the hidden true/false status.
+let correctAnswers = 0;
+
+const targetAreas = [ //Array with the 5 locations.
+    {
+        name: "CSUN Library",
+        path: [
+            { lat: 34.24042, lng: -118.53003 },
+            { lat: 34.24042, lng: -118.52861 },
+            { lat: 34.23963, lng: -118.52861 },
+            { lat: 34.23963, lng: -118.53003 },
+        ],
+    },
+    {
+        name: "Jacaranda Hall",
+        path: [
+            { lat: 34.24208, lng: -118.52945 },
+            { lat: 34.24208, lng: -118.52785 },
+            { lat: 34.24101, lng: -118.52785 },
+            { lat: 34.24101, lng: -118.52945 },
+        ],
+    },
+    {
+        name: "Chaparral Hall",
+        path: [
+            { lat: 34.23858, lng: -118.52723 },
+            { lat: 34.23858, lng: -118.52670 },
+            { lat: 34.23790, lng: -118.52670 },
+            { lat: 34.23790, lng: -118.52723 },
+        ],
+    },
+    {
+        name: "Klotz Student Health Center",
+        path: [
+            { lat: 34.23834, lng: -118.526655 },
+            { lat: 34.23834, lng: -118.525985 },
+            { lat: 34.238077, lng: -118.525985 },
+            { lat: 34.238077, lng: -118.526655 },
+        ],
+    },
+    {
+        name: "Alumni Relations (Reseda Annex)", //As mentioned before, this is the FORMER location which is shown in the provided CSUN map. However, the new location is on B4 in the extended University Commons. Im using the one shown in the given map(former).
+        path: [
+            { lat: 34.240009, lng: -118.535945 },
+            { lat: 34.240009, lng: -118.535631 },
+            { lat: 34.239762, lng: -118.535631 },
+            { lat: 34.239762, lng: -118.535945 },
+        ],
+    }, //Manually got them by right clicking their corners in google maps.
+];
+
+// Get the gmp-map element.
+const mapElement = document.querySelector("gmp-map");
+
+//This is to prevent the page scrolling down when clicking the map. When first clicking it would sudently snap, which since it annoyed me, and caused me to double click on the wrong location, i figure would also frustrate the regular user.
+mapElement.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+}, true);
+
+//Map initialization function, modified from the guide.
+async function init() {
+    // Request the needed libraries.
+    const [geometry] = await Promise.all([
+        google.maps.importLibrary("geometry"),
+        google.maps.importLibrary('maps'),
+    ]);
+
+    // Get the inner map.
+    const innerMap = mapElement.innerMap;
+    
+    // Set map options.
+    innerMap.setOptions({ //To restric user interactions with the map, as per directions. 
+        mapTypeControl: false,
+        zoomControl: false,
+        gestureHandling: "none",
+        disableDoubleClickZoom: true,
+        keyboardShortcuts: false,
+        cameraControl: false, // Hides the on-screen pan arrows and zoom buttons
+        streetViewControl: false, // Hides the yellow Pegman icon, which allowed one to change to stree-view.
+        clickableIcons: false, // Prevents clicking on buildings, stores, and landmarks
+        fullscreenControl: false, // Hides the fullscreen button in the top-right corner
+        styles: [ //to hide names of buildings, streets, etc. All labels shown in the map, as what would be the point of asking for a location if it shows its name on the map?
+            {
+                featureType: "all",
+                elementType: "labels",
+                stylers: [{ visibility: "off" }],
+            }
+        ],
+
+    });//This is in order to disable Zooming, panning, etc. Map stays fixed.
+
+    //Using polygons for the squares in the map, in order to detect if the user clicked the correct area.
+    const polygons = targetAreas.map(({ path }) => new google.maps.Polygon({
+        map: innerMap,
+        paths: path,
+        visible: false,
+        clickable: false,
+        fillOpacity: 0.35,
+        strokeWeight: 3,
+    })); 
+
+    //lisens for the double click on the map.
+    innerMap.addListener("dblclick", (event) => {
+        if (!event.latLng || currentQuestion >= polygons.length) {
+            return;
+        } //Safety check. latLng checks wheter google maps provided a location for the double click to interact, while the currentQuestion >= polygons.lenght makes it so any double clicks after the 5 locations have been awnsered, preventing further actions from the user on the map.
+
+        const isCorrect = geometry.poly.containsLocation(
+            event.latLng,
+            polygons[currentQuestion]
+        ); //checks if the dclicked location is inside the location polygon. If it isnt, it assigns false, which is checked on the next line.
+
+        //Assigns color to the awnser.
+        const polygonColor = isCorrect ? "#188038" : "#d93025";
+
+        //shows the current location polygon.
+        polygons[currentQuestion].setOptions({
+            visible: true,
+            fillColor: polygonColor,
+            strokeColor: polygonColor,
+        });
+
+        const answer = questions[currentQuestion].querySelector(".answer"); //selects the .answer within the same question div.
+        //depending if it was correct or not, it changes the inner text.
+
+        //Selects and changes text wheter it was awnsered correctly or wrongly.
+        answer.textContent = isCorrect ? "Your answer is correct!" : "Your awnser is wrong.";
+        //selects the color for the text.
+        answer.classList.toggle("correct", isCorrect);
+        answer.classList.toggle("incorrect", !isCorrect);
+
+        if (isCorrect) {
+            correctAnswers++; //adds the the correct awnsers counter
+        } else {
+            ERRORS++;
+            errorDisplay.textContent = ERRORS; //udates the error counter on the spot.
+        }
+
+        showNextQuestion(); //calls function so the program progresses to the next question.
+    });
+
+    //Reset button. Resets the page contents without having to refresh the page. Sets the counters to 0, and hiddes again the questions. (all but first)
+    resetButton.addEventListener("click", () => {
+        currentQuestion = 0;
+        correctAnswers = 0;
+        ERRORS = 0;
+        errorDisplay.textContent = "0";
+
+        questions.forEach((question, index) => {
+            question.classList.toggle("hidden", index !== 0); // index !== 0 so it doesnt add the hidden class to the first question.
+            const answer = question.querySelector(".answer");
+            answer.textContent = ""; //Empties the field of the awnser.
+            answer.classList.remove("correct", "incorrect"); 
+        });
+
+        polygons.forEach((polygon) => polygon.setVisible(false));
+    });
+}
+
+// initialization of the map.
+init();
+
+
+//So the questions show one by one after this is called. After each "awnser", the next question is shown.
+function showNextQuestion() {
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+        questions[currentQuestion].classList.remove("hidden"); //shows next question.
+    } else {
+        UpdateLast3Scores(correctAnswers); 
+    }
+}
+
+
+
+
+
 //Added to change the text once the test is done.
-const wpmDisplay = document.querySelector("#wpm");
 const errorDisplay = document.querySelector("#error-count");
 
-var textSamples = [ //Popular text samples from the internet
-    "The quick brown fox jumps over the lazy dog.",
-    "Pack my box with five dozen liquor jugs.",
-    "How vexingly quick daft zebras jump!",
-    "Sphinx of black quartz, judge my vow.",
-    "The five boxing wizards jump quickly."
-]; //To replace the "text to test" text
-
-var topTreeScores = { //Top 3 scores for the typing test
+var LastTreeScores = { //Last 3 scores.
     "score1": 0,
     "score2": 0,
     "score3": 0
 }; 
 
-var WPM = 0; //Words per minute
 var ERRORS = 0; //Number of errors
-var timerBool = false; //Boolean to check if the timer is running or not
-var elapsedMilliseconds = 0; //Variable to store the elapsed time
-
-var textSampleIndex = 0; //start at 0, replaced once a random is selected. Using it so when it does the random selection it doesnt select the same one in row.
-
-let interval; //Variable to store the interval ID for the timer
-let startTime; //Variable to store the start time of the timer
 
 
-function changeTextSample() { 
-    let randomIndex = textSampleIndex;
-    do {
-         randomIndex = Math.floor(Math.random() * textSamples.length);
-    } while (randomIndex === textSampleIndex); //do while is to ensure the text is a new one and not the same as the last one.
-    textSampleIndex = randomIndex;//update textSampleIndex 
 
-    originText.textContent = textSamples[randomIndex]; //Change the text sample to the randomly selected(non repated) one
+function updateLast3ScoresDisplay() { // Update the display of the top 3 scores
+    document.getElementById("score1").textContent = LastTreeScores.score1;
+    document.getElementById("score2").textContent = LastTreeScores.score2;
+    document.getElementById("score3").textContent = LastTreeScores.score3;
+
+    localStorage.setItem("score1", LastTreeScores.score1);
+    localStorage.setItem("score2", LastTreeScores.score2);
+    localStorage.setItem("score3", LastTreeScores.score3);
+}
+
+function LoadLast3Scores() { // Load the top 3 scores from local storage
+    LastTreeScores.score1 = parseInt(localStorage.getItem("score1")) || 0;
+    LastTreeScores.score2 = parseInt(localStorage.getItem("score2")) || 0;
+    LastTreeScores.score3 = parseInt(localStorage.getItem("score3")) || 0;
+
+    updateLast3ScoresDisplay();
+}
+
+function UpdateLast3Scores(newScore) {
+    LastTreeScores.score3 = LastTreeScores.score2; 
+    LastTreeScores.score2 = LastTreeScores.score1;
+    LastTreeScores.score1 = newScore;
+
+    updateLast3ScoresDisplay();
 }
 
 
-// Add leading zero to numbers 9 or below (purely for aesthetics):
+
+// Load the last 3 scores when the page loads, not right away as the scores may not be yet initialized.
+window.addEventListener("load", LoadLast3Scores); 
 
 
 
-// Run a standard minute/second/hundredths timer:
 
-function formatTime(ms) {// Convert milliseconds to a formatted string (MM:SS:CC)
-  const totalSeconds = Math.floor(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  // Divide by 10 to get 2 digits for a clean 00:00:00 look
-  const miliseconds = Math.floor((ms % 1000) / 10);
-
-  return [minutes, seconds, miliseconds]
-    .map(unit => String(unit).padStart(2, '0'))
-    .join(':');
-}
-
-// Match the text entered with the provided text on the page:
-
-testArea.addEventListener("input", () => {
-    const typedText = testArea.value;
-    const expectedText = originText.textContent;
-    let hasError = false;
-
-    for (let i = 0; i < typedText.length; i++) {
-        if (typedText[i] !== expectedText[i]) {
-            hasError = true;
-            ERRORS++; // Increment the error count for each mismatch
-            break;
-        }
-    }
-
-    testWrapper.style.borderColor = hasError ? "red" : "blue"; //Changes the border color red if error, blue if so far correct. Color Green(finished) is changed in a different event listerner once the test is complete.
-});
-
-
-// Start the timer: -----------------------------------------------------------------------------
-
-testArea.addEventListener("input", () => { //this event listener starts the timer when the typing starts
-     if (timerBool){ 
-        return;
-    }; // If the timer is already running, do nothing
-
-    timerBool = true;
-    startTime = performance.now();
-
-    interval = setInterval(() => {
-        elapsedMilliseconds = performance.now() - startTime;
-        theTimer.textContent = formatTime(elapsedMilliseconds);
-        calculateWPM(); //So it updates the WPM as its being typed. 
-        calculateErrors(); //So it updates the error count as its being typed.
-    }, 10); // Update the timer every 10 milliseconds
-});
-
-
-// Check if the user has finished typing the text correctly 
-testArea.addEventListener("input", () => {
-     if (testArea.value === originText.textContent) {
-        stopTimer(); // Stop the timer when the user finishes typing the text
-        timerBool = false; // Set the timer boolean to false
-        testArea.disabled = true; // Disable the text area
-        calculateWPM(); // Calculate the words per minute
-        calculateErrors(); // Calculate the number of errors
-        testWrapper.style.borderColor = "green"; // Change the border color to green to indicate completion as indicated in the instructions.
-        calculateTop3Scores(); // Calculate the top 3 scores after the test is completed
-    }
-});
-//To prevent copy pasting the test text.
-testArea.addEventListener("paste", (event) => {
-    event.preventDefault();
-});
-
-// Stop timer
-function stopTimer() {
-    elapsedMilliseconds = performance.now() - startTime;
-    clearInterval(interval);
-    interval = null; // Clear the interval ID to indicate that the timer is no longer running
-    timerBool = false;
-    theTimer.textContent = formatTime(elapsedMilliseconds);
-}
-
-// Reset everything:
-
-resetButton.addEventListener("click", reset);
-
-// Event listeners for keyboard input and the reset button:
-
-function reset() {
-    theTimer.innerHTML = "00:00:00"; // Reset the timer display
-    testArea.value = ""; // Clear the text area
-    testArea.disabled = false;  
-    testWrapper.style.borderColor = "grey"; // Reset the border color
-    changeTextSample(); // Change the text sample to a new(random) one
-   
-    WPM = 0; // Reset WPM
-    ERRORS = 0;
-
-    calculateWPM(); // Reset WPM display
-    calculateErrors(); // Reset error display
-    timerBool = false; // Reset the timer boolean to not running
-    elapsedMilliseconds = 0; // Reset elapsed time
-    clearInterval(interval); // Clear the timer interval
-}
-
-//Gross WPM: `(Total Characters / 5) / (Total Seconds / 60)` for typing speed tests. -------------------------------------------------------------------
-function calculateWPM() {
-    const typedText = testArea.value;
-    const totalCharacters = typedText.length;
-    const totalWords = totalCharacters / 5;
-
-    const timeInMinutes = (elapsedMilliseconds/1000) / 60; // Convert milliseconds to minutes
-    WPM = Math.round(totalWords / timeInMinutes); // Calculate WPM and round to nearest whole number
-    wpmDisplay.textContent = WPM; // Display the WPM
-}
-function calculateErrors() {
-    errorDisplay.textContent = ERRORS; //Return the number of errors
-}
-
-function calculateTop3Scores() { // Calculate the top 3 scores based on WPM
-    if (WPM > topTreeScores.score1) {
-        topTreeScores.score3 = topTreeScores.score2;
-        topTreeScores.score2 = topTreeScores.score1;
-        topTreeScores.score1 = WPM;
-    } else if (WPM > topTreeScores.score2) {
-        topTreeScores.score3 = topTreeScores.score2;
-        topTreeScores.score2 = WPM;
-    } else if (WPM > topTreeScores.score3) {
-        topTreeScores.score3 = WPM;
-    }
-    updateTop3ScoresDisplay();
-    
-}
-
-
-function updateTop3ScoresDisplay() { // Update the display of the top 3 scores
-    document.getElementById("score1").textContent = topTreeScores.score1;
-    document.getElementById("score2").textContent = topTreeScores.score2;
-    document.getElementById("score3").textContent = topTreeScores.score3;
-
-    localStorage.setItem("score1", topTreeScores.score1);
-    localStorage.setItem("score2", topTreeScores.score2);
-    localStorage.setItem("score3", topTreeScores.score3);
-}
-
-function LoadTop3Scores() { // Load the top 3 scores from local storage
-    topTreeScores.score1 = parseInt(localStorage.getItem("score1")) || 0;
-    topTreeScores.score2 = parseInt(localStorage.getItem("score2")) || 0;
-    topTreeScores.score3 = parseInt(localStorage.getItem("score3")) || 0;
-
-    updateTop3ScoresDisplay();
-}
-
-
-changeTextSample(); //Call the function to change the text sample when the page loads
-
-// Load the top 3 scores when the page loads, not right away as the scores may not be yet initialized.
-window.addEventListener("load", LoadTop3Scores); 
