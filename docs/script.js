@@ -1,12 +1,22 @@
-const testWrapper = document.querySelector(".test-wrapper");
-const testArea = document.querySelector("#test-area");
-const originText = document.querySelector("#origin-text p"); //Dropped the innerHtml so i could use the object and not a copy of the contents.
 const resetButton = document.querySelector("#reset");
 const theTimer = document.querySelector(".timer");
 
 const questions = document.querySelectorAll(".quiz_item");// selects all quiz_items, questions is now an array.
 let currentQuestion = 0; //index. This keeps track of which is the current question, in order to change the awnser box as well as the hidden true/false status.
 let correctAnswers = 0;
+
+
+const errorDisplay = document.querySelector("#error-count");
+const correctDisplay = document.querySelector("#correct-count");
+
+var LastTreeScores = { //Last 3 scores.
+    "score1": 0,
+    "score2": 0,
+    "score3": 0
+}; 
+
+var ERRORS = 0; //Number of errors
+
 
 const targetAreas = [ //Array with the 5 locations.
     {
@@ -138,6 +148,7 @@ async function init() {
 
         if (isCorrect) {
             correctAnswers++; //adds the the correct awnsers counter
+            correctDisplay.textContent = correctAnswers +"/5";
         } else {
             ERRORS++;
             errorDisplay.textContent = ERRORS; //udates the error counter on the spot.
@@ -152,6 +163,7 @@ async function init() {
         correctAnswers = 0;
         ERRORS = 0;
         errorDisplay.textContent = "0";
+        correctDisplay.textContent = "0/5";
 
         questions.forEach((question, index) => {
             question.classList.toggle("hidden", index !== 0); // index !== 0 so it doesnt add the hidden class to the first question.
@@ -182,24 +194,10 @@ function showNextQuestion() {
 
 
 
-
-//Added to change the text once the test is done.
-const errorDisplay = document.querySelector("#error-count");
-
-var LastTreeScores = { //Last 3 scores.
-    "score1": 0,
-    "score2": 0,
-    "score3": 0
-}; 
-
-var ERRORS = 0; //Number of errors
-
-
-
-function updateLast3ScoresDisplay() { // Update the display of the top 3 scores
-    document.getElementById("score1").textContent = LastTreeScores.score1;
-    document.getElementById("score2").textContent = LastTreeScores.score2;
-    document.getElementById("score3").textContent = LastTreeScores.score3;
+function updateLast3ScoresDisplay() { // Update the display of the Last 3 scores
+    document.getElementById("score1").textContent = LastTreeScores.score1 + "/5";
+    document.getElementById("score2").textContent = LastTreeScores.score2 + "/5";
+    document.getElementById("score3").textContent = LastTreeScores.score3 + "/5";
 
     localStorage.setItem("score1", LastTreeScores.score1);
     localStorage.setItem("score2", LastTreeScores.score2);
@@ -210,14 +208,6 @@ function LoadLast3Scores() { // Load the top 3 scores from local storage
     LastTreeScores.score1 = parseInt(localStorage.getItem("score1")) || 0;
     LastTreeScores.score2 = parseInt(localStorage.getItem("score2")) || 0;
     LastTreeScores.score3 = parseInt(localStorage.getItem("score3")) || 0;
-
-    updateLast3ScoresDisplay();
-}
-
-function UpdateLast3Scores(newScore) {
-    LastTreeScores.score3 = LastTreeScores.score2; 
-    LastTreeScores.score2 = LastTreeScores.score1;
-    LastTreeScores.score1 = newScore;
 
     updateLast3ScoresDisplay();
 }
