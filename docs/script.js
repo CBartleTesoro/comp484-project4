@@ -17,7 +17,9 @@ var LastTreeScores = { //Last 3 scores.
 
 var ERRORS = 0; //Number of errors
 
+var Sound = new Audio(); //So we can play Awnser sounds.
 
+//Target areas to be compared with google maps Polygons.
 const targetAreas = [ //Array with the 5 locations.
     {
         name: "CSUN Library",
@@ -78,7 +80,7 @@ mapElement.addEventListener("mousedown", (event) => {
 async function init() {
     // Request the needed libraries.
     const [geometry] = await Promise.all([
-        google.maps.importLibrary("geometry"),
+        google.maps.importLibrary("geometry"), //Needed in order to use Polygons.
         google.maps.importLibrary('maps'),
     ]);
 
@@ -146,14 +148,21 @@ async function init() {
         answer.classList.toggle("correct", isCorrect);
         answer.classList.toggle("incorrect", !isCorrect);
 
+        //To add sound effect.
+        Sound.pause(); //to stop any ongoing sound.
+        Sound.currentTime = 0; //reset timer
+
         if (isCorrect) {
             correctAnswers++; //adds the the correct awnsers counter
             correctDisplay.textContent = correctAnswers +"/5";
+            Sound.src = "sounds/correct.m4a"; //assign new sound
         } else {
             ERRORS++;
             errorDisplay.textContent = ERRORS; //udates the error counter on the spot.
+            Sound.src = "sounds/incorrect.m4a"; //assign new sound
         }
-
+        //Sound effect.
+        Sound.play();
         showNextQuestion(); //calls function so the program progresses to the next question.
     });
 
@@ -176,7 +185,7 @@ async function init() {
     });
 }
 
-// initialization of the map.
+// initialization of the map and dependant liseners.
 init();
 
 
@@ -190,8 +199,6 @@ function showNextQuestion() {
         UpdateLast3Scores(correctAnswers); 
     }
 }
-
-
 
 
 function updateLast3ScoresDisplay() { // Update the display of the Last 3 scores
@@ -212,6 +219,14 @@ function LoadLast3Scores() { // Load the top 3 scores from local storage
     updateLast3ScoresDisplay();
 }
 
+//Needed to update score.
+function UpdateLast3Scores(newScore) {
+    LastTreeScores.score3 = LastTreeScores.score2;
+    LastTreeScores.score2 = LastTreeScores.score1;
+    LastTreeScores.score1 = newScore;
+
+    updateLast3ScoresDisplay();
+}
 
 
 // Load the last 3 scores when the page loads, not right away as the scores may not be yet initialized.
