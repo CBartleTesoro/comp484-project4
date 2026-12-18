@@ -1,6 +1,7 @@
 const resetButton = document.querySelector("#reset");
 const theTimer = document.querySelector(".timer");
 
+const endMessage = document.querySelector("#endmessage");
 const questions = document.querySelectorAll(".quiz_item");// selects all quiz_items, questions is now an array.
 let currentQuestion = 0; //index. This keeps track of which is the current question, in order to change the awnser box as well as the hidden true/false status.
 let correctAnswers = 0;
@@ -173,6 +174,7 @@ async function init() {
         ERRORS = 0;
         errorDisplay.textContent = "0";
         correctDisplay.textContent = "0/5";
+        endMessage.textContent = "";
 
         questions.forEach((question, index) => {
             question.classList.toggle("hidden", index !== 0); // index !== 0 so it doesnt add the hidden class to the first question.
@@ -196,7 +198,8 @@ function showNextQuestion() {
     if (currentQuestion < questions.length) {
         questions[currentQuestion].classList.remove("hidden"); //shows next question.
     } else {
-        UpdateLast3Scores(correctAnswers); 
+        UpdateLast3Scores(correctAnswers);
+        endMessage.textContent = "You got " + correctAnswers + " out of 5 correct!";
     }
 }
 
